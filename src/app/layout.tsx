@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { site } from "../landing/content/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  variable: "--font-manrope",
+  weight: "800",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
-  title: "King Carwash",
-  description: "King Carwash landing page.",
+  title: site.pages?.[0]?.meta_title,
+  description: site.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="id" className={`${manrope.variable} ${inter.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }
