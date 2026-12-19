@@ -1,32 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --blue: #0047ff;
-  --navy: #101820;
-  --paper: #f7f9fc;
-  --gray: #b9c3ce;
-  --gutter: clamp(22px, 6.25vw, 140px);
-  --header: clamp(82px, 7.1vw, 108px);
+  --blue: #1748ea;
+  --ink: #151515;
+  --paper: #f2f2ed;
+  --silver: #b8bec5;
+  --line: #15151532;
+  --gutter: max(6vw, (100vw - 1560px) / 2);
+  --header: clamp(76px, 6.1vw, 96px);
+  --space: clamp(72px, 7.6vw, 132px);
   scroll-padding-top: var(--header);
 }
-
 body {
   background: var(--paper);
-  color: var(--navy);
-  font-family: var(--font-inter), sans-serif;
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-inter), sans-serif;
+  letter-spacing: -.02em;
 }
-
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+button, a { touch-action: manipulation; }
+address { font-style: normal; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 
 @media (max-width: 800px) {
-  :root { --header: 76px; }
+  :root { --header: 68px; --space: 60px; --gutter: 5.4vw; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

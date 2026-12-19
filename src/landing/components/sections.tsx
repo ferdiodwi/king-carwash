@@ -1,55 +1,135 @@
 import Image from "next/image";
-import { useState } from "react";
-import { ArrowUpRight, Check, Phone } from "lucide-react";
-import { business, links, photos, telephone, vehicles } from "../content/site";
-import { readBlockCopy, type SectionComponentProps } from "../lib/helpers";
-import { SlideControls, useSlides } from "./hero";
+import { useState, useContext } from "react";
+import { ArrowDownRight, ArrowUp, Clock3, MapPin, Phone } from "lucide-react";
+import { business, links, processConfirmed, questions, services, stages, telephone } from "../content/site";
+import { formatIDR, readBlockCopy, type SectionComponentProps } from "../lib/helpers";
 import { Wordmark } from "./navigation";
+import { Disclosure, MapsLink, Title, VehicleContext } from "./ui";
 
 export function Services({ block }: SectionComponentProps) {
-  const [selected, setSelected] = useState(0);
-  const vehicle = vehicles[selected];
+  const { active, expanded, select } = useContext(VehicleContext);
   return (
-    <section className="wrap section" id="layanan" aria-labelledby="service-title">
-      <h2 id="service-title">{readBlockCopy(block).headA}</h2>
-      <div className="choices">
-        {vehicles.map((name, i) => (
-          <button key={name} type="button" aria-pressed={selected === i}
-            aria-controls="harga" onClick={() => setSelected(i)}>
-            <Image src={photos[i].src} fill sizes="(max-width: 640px) 90vw, 44vw" alt="" />
-            <span>{name}</span>
-            <i aria-hidden>{selected === i && <Check />}</i>
-          </button>
+    <section id="layanan" className="wrap section services two-col">
+      <div className="service-image frame" data-reveal>
+        {services.map(({ name, photo }, i) => (
+          <Image key={name} src={`/assets/${photo}.webp`} alt={`Cuci ${name}`} aria-hidden={i !== active}
+            fill sizes="(max-width: 700px) 92vw, 45vw" className={i === active ? "shown" : ""} />
         ))}
       </div>
-      <div className="rate" id="harga" aria-live="polite">
-        <div key={vehicle}>
-          <h3>Harga Cuci {vehicle}</h3>
-          <p>Hubungi kami untuk mengetahui tarif dan cakupan layanan cuci {vehicle.toLowerCase()}.</p>
-        </div>
-        <a className="button primary" href={telephone}><Phone size={18} aria-hidden /> Tanya Harga</a>
+      <div className="service-list">
+        <Title block={block} />
+        {services.map(({ name, description }, i) => (
+          <Disclosure key={name} id={`service-${i}`} expanded={expanded && active === i}
+            label={<><span>0{i + 1}</span>Cuci {name}</>}
+            onToggle={() => select(i, active !== i || !expanded)}>
+            <p>{description}</p>
+            <a className="text-link" href="#harga">Lihat harga <ArrowDownRight size={18} aria-hidden /></a>
+          </Disclosure>
+        ))}
       </div>
     </section>
   );
 }
 
-export function Gallery({ block }: SectionComponentProps) {
-  const { index, move, gestures } = useSlides();
+export function About({ block }: SectionComponentProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <section id="galeri" className="gallery" aria-labelledby="gallery-title">
+    <section id="tentang" className="about dark">
+      <div className="about-image" data-reveal>
+        <Image src="/assets/profil.webp" fill alt="Ilustrasi petugas mencuci jendela mobil" sizes="(max-width: 700px) 160vw, 100vw" />
+      </div>
       <div className="wrap section">
-        <div className="gallery-header">
-          <h2 id="gallery-title">{readBlockCopy(block).headA}</h2>
-          <SlideControls index={index} move={move} />
-        </div>
-        <div className="track" {...gestures}>
-          {photos.map(({ src, alt }) => (
-            <div key={src} style={{ transform: `translateX(calc(-${index * 100}% - ${index * 16}px))` }}>
-              <Image src={src} alt={alt} fill sizes="75vw" draggable={false} />
+        <div className="about-copy">
+          <span className="place"><MapPin size={18} aria-hidden /> {business.city}</span>
+          <Title block={block} />
+          <p>{readBlockCopy(block).bodyCopy}</p>
+          <button type="button" className="text-link" aria-expanded={open} aria-controls="about-extra"
+            onClick={() => setOpen(!open)}>
+            {open ? "Tutup informasi" : "Kenali Kami"} <ArrowDownRight size={20} aria-hidden />
+          </button>
+          <div id="about-extra" className="fold" inert={!open}>
+            <div>
+              <address>{business.address}</address>
+              <p>{business.hours}</p>
+              <MapsLink>Buka Google Maps</MapsLink>
             </div>
-          ))}
+          </div>
         </div>
-        <p>Gambar ilustrasi sementara. Dokumentasi King Carwash akan menyusul.</p>
+      </div>
+    </section>
+  );
+}
+
+export function Pricing({ block }: SectionComponentProps) {
+  const { active, select } = useContext(VehicleContext);
+  const { name, price, includes } = services[active];
+  return (
+    <section id="harga" className="pricing">
+      <div className="wrap section">
+        <div className="section-head">
+          <Title block={block} />
+          <div className="switch" role="group" aria-label="Jenis kendaraan">
+            {services.map((service, i) => (
+              <button type="button" key={service.name} aria-pressed={i === active}
+                onClick={() => select(i)}>{service.name}</button>
+            ))}
+          </div>
+        </div>
+        <div className="rate" aria-live="polite">
+          <div key={name}>
+            <h3>Cuci {name}</h3>
+            <p>{includes.length ? includes.join(", ") : services[active].description}</p>
+          </div>
+          <strong>{price === null ? "Konfirmasi tarif via telepon" : formatIDR(price)}</strong>
+          <a className="button primary" href={telephone}><Phone aria-hidden /> Tanya Harga</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Process({ block }: SectionComponentProps) {
+  return (
+    <section className="process" id="proses">
+      <div className="wrap section">
+        <div className="section-head">
+          <Title block={block} />
+          {!processConfirmed && <p>Ilustrasi tahapan cuci kendaraan. Urutan layanan di lokasi dapat berbeda.</p>}
+        </div>
+        <ol className="stages">
+          {stages.map(([photo, title, text], i) => (
+            <li key={title}>
+              <div className="frame" data-reveal>
+                <Image src={`/assets/${photo}.webp`} alt="" fill sizes="(max-width: 700px) 75vw, 23vw" />
+              </div>
+              <h3><span>0{i + 1}</span>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export function FAQ({ block }: SectionComponentProps) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="wrap section faq" id="faq">
+      <div className="faq-title">
+        <Title block={block} />
+        <a className="text-link" href={telephone}><Phone size={16} aria-hidden /> Tanya langsung</a>
+      </div>
+      <div>
+        {questions.map(([question, answer], i) => (
+          <Disclosure key={question} id={`answer-${i}`} label={question} expanded={open === i}
+            onToggle={() => setOpen(open === i ? null : i)}>
+            <p>{answer} {i === 1 && <a href="#harga">Lihat harga</a>}
+              {i > 1 && i < 5 && <a href={telephone}>{business.phone}</a>}
+              {i === questions.length - 1 && <a href="#kontak">Lihat peta</a>}
+            </p>
+          </Disclosure>
+        ))}
       </div>
     </section>
   );
@@ -57,40 +137,46 @@ export function Gallery({ block }: SectionComponentProps) {
 
 export function Location({ block }: SectionComponentProps) {
   return (
-    <>
-      <section id="lokasi" className="location" aria-labelledby="location-title">
-        <div className="wrap section">
-          <div>
-            <h2 id="location-title">{readBlockCopy(block).headA}</h2>
-            <h3>King Carwash</h3>
-            <address>{business.address}</address>
-            <p>Setiap hari, {business.hours}</p>
-            <a href={telephone}>{business.phone}</a>
-            <div className="actions">
-              <a className="button light" href={business.maps} target="_blank" rel="noopener noreferrer">
-                Buka Google Maps <ArrowUpRight size={18} aria-hidden />
-              </a>
-              <a className="button secondary" href={telephone}>Hubungi Kami</a>
-            </div>
+    <section id="kontak" className="location">
+      <div className="wrap section two-col">
+        <div>
+          <Title block={block} />
+          <div className="details">
+            <address><MapPin aria-hidden /> {business.address}</address>
+            <p><Clock3 aria-hidden /> {business.hours}</p>
+            <a href={telephone}><Phone aria-hidden /> {business.phone}</a>
           </div>
-          <iframe
-            title="Lokasi King Carwash di Patrang, Jember"
-            src="https://maps.google.com/maps?q=-8.1500595,113.7198585&hl=id&z=17&output=embed"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+          <div className="actions">
+            <MapsLink className="button light">Buka Google Maps</MapsLink>
+            <a className="button secondary" href={telephone}><Phone aria-hidden /> Hubungi Kami</a>
+          </div>
         </div>
-      </section>
-      <footer>
-        <div className="wrap">
+        <iframe title="Lokasi King Carwash di Patrang, Jember"
+          src="https://maps.google.com/maps?q=-8.1500595,113.7198585&hl=id&z=17&output=embed"
+          loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+      </div>
+    </section>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="dark">
+      <div className="wrap">
+        <div className="footer-top">
           <Wordmark />
           <nav aria-label="Menu bawah">
             {links.map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}
           </nav>
-          <small>© King Carwash</small>
+          <address>{business.address}<br /><MapsLink>Google Maps</MapsLink></address>
+          <div>{business.hours}<br /><a href={telephone}>{business.phone}</a></div>
         </div>
-      </footer>
-    </>
+        <div className="poster" aria-hidden="true">KING CARWASH</div>
+        <div className="footer-base">
+          <small>© King Carwash</small>
+          <a href="#beranda">Kembali ke atas <ArrowUp size={16} aria-hidden /></a>
+        </div>
+      </div>
+    </footer>
   );
 }

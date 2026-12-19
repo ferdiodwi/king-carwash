@@ -1,79 +1,83 @@
 import Image from "next/image";
-import { useRef, useState, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, Clock3, MapPin } from "lucide-react";
-import { business, photos } from "../content/site";
+import { useContext } from "react";
+import { ArrowRight, ArrowUpRight, Clock3, MapPin, Star } from "lucide-react";
+import { business, services } from "../content/site";
 import { readBlockCopy, type SectionComponentProps } from "../lib/helpers";
+import { VehicleContext } from "./ui";
 
-export function useSlides() {
-  const [index, setIndex] = useState(0);
-  const start = useRef<number | null>(null);
-  const move = (step: number) => setIndex(i => (i + step + photos.length) % photos.length);
-  const gestures = {
-    onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("a, button")) return;
-      start.current = event.clientX;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    },
-    onPointerUp(event: PointerEvent<HTMLElement>) {
-      if (start.current === null || !event.isPrimary) return;
-      const distance = event.clientX - start.current;
-      if (Math.abs(distance) > 48) move(distance > 0 ? -1 : 1);
-      start.current = null;
-    },
-    onPointerCancel() { start.current = null; },
-  };
-  return { index, move, gestures };
+function VisitInfo() {
+  return (
+    <div className="visit">
+      <div className="wrap visit-inner">
+        <a href={business.maps} target="_blank" rel="noopener noreferrer">
+          <MapPin aria-hidden />
+          <span>Lokasi<strong>{business.city} <ArrowUpRight aria-hidden /></strong></span>
+        </a>
+        <div>
+          <Clock3 aria-hidden />
+          <span>Jam operasional<strong>{business.hours}</strong></span>
+        </div>
+        <a href="#ulasan">
+          <Star aria-hidden />
+          <span>Ulasan Google<strong>{business.rating} dari 5 <ArrowUpRight aria-hidden /></strong></span>
+        </a>
+      </div>
+    </div>
+  );
 }
 
-export function SlideControls({ index, move }: Pick<ReturnType<typeof useSlides>, "index" | "move">) {
-  const number = (value: number) => String(value).padStart(2, "0");
+function CategoryIcon({ motor }: { motor: boolean }) {
   return (
-    <div className="slide-controls" onKeyDown={event => {
-      if (event.key === "ArrowLeft") move(-1);
-      if (event.key === "ArrowRight") move(1);
-    }}>
-      <span className="sr-only" aria-live="polite">{photos[index].alt}, {index + 1} dari {photos.length}</span>
-      <div className="progress" aria-hidden>
-        {number(index + 1)}
-        <span><i style={{ transform: `translateX(${index * 100}%)`, width: `${100 / photos.length}%` }} /></span>
-        <span>{number(photos.length)}</span>
-      </div>
-      <button type="button" aria-label="Gambar sebelumnya" onClick={() => move(-1)}><ArrowLeft /></button>
-      <button type="button" aria-label="Gambar berikutnya" onClick={() => move(1)}><ArrowRight /></button>
-    </div>
+    <svg viewBox="0 0 32 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {motor ? <>
+        <circle cx="6" cy="15.5" r="4.6" />
+        <circle cx="26" cy="15.5" r="4.6" />
+        <path d="m26 15.5-6-13h-4m6 4h3M19 7h-5l-3 2-4-2-5-.5m1 1 5 2 5 6h4l4-6m-15 6h7" />
+      </> : <>
+        <circle cx="8" cy="16.5" r="3.2" />
+        <circle cx="24" cy="16.5" r="3.2" />
+        <path d="M4.5 16.5H2v-6l3-1 4-5h10l5 5 5 1.5 1 5.5h-2.5m-16 0h9M5 9.5h19m-10 0v-5" />
+      </>}
+    </svg>
   );
 }
 
 export function Hero({ block }: SectionComponentProps) {
   const { headA, headB, bodyCopy } = readBlockCopy(block);
-  const { index, move, gestures } = useSlides();
-
+  const { active, select } = useContext(VehicleContext);
   return (
-    <section id="beranda" className="hero" aria-labelledby="headline" {...gestures}>
-      <div className="hero-images" aria-hidden>
-        {photos.map((photo, i) => (
-          <Image key={photo.src} src={photo.src} alt="" fill sizes="(max-width: 640px) max(100vw, 112svh), (max-aspect-ratio: 3/4) 115svh, max(100vw, 200svh)"
-            preload={i === 0} fetchPriority={i === 0 ? undefined : "low"}
-            className={index === i ? "visible-slide" : ""} draggable={false} />
-        ))}
-      </div>
-      <div className="wrap hero-body">
-        <h1 id="headline" data-hero-enter>
-          {headA}<br />{headB.replace(/\.$/, "")}<span>.</span>
-        </h1>
-        <p data-hero-enter>{bodyCopy}</p>
-        <div className="actions" data-hero-enter>
-          <a className="button primary" href="#layanan">Pilih Layanan <ArrowRight size={20} aria-hidden /></a>
-          <a className="button secondary" href="#lokasi"><MapPin size={19} aria-hidden /> Lihat Lokasi</a>
+    <section id="beranda" aria-labelledby="headline">
+      <div className="hero">
+        <div className="hero-image">
+          {services.map(({ name, cover }, i) => (
+            <Image src={`/assets/${cover}.webp`} key={name}
+              className={i === active ? "shown" : undefined}
+              alt={`Ilustrasi pembilasan ${name.toLowerCase()} di tempat cuci`}
+              aria-hidden={active !== i} sizes="(max-width: 700px) 160vw, 108vw" fill
+              preload={i === 0} fetchPriority={i === 0 ? undefined : "low"} />
+          ))}
+        </div>
+        <div className="wrap hero-copy">
+          <h1 id="headline">
+            <span data-hero-enter>{headA} </span>
+            <span data-hero-enter>{headB}</span>
+          </h1>
+          <p data-hero-enter>{bodyCopy}</p>
+          <div className="actions" data-hero-enter>
+            <a className="button primary" href="#layanan">Lihat Layanan <ArrowRight aria-hidden /></a>
+            <a className="button secondary" href="#kontak"><MapPin aria-hidden /> Lokasi Kami</a>
+          </div>
+        </div>
+        <div className="vehicles" role="group" aria-label="Pilih jenis kendaraan">
+          {services.map(({ name }, index) => (
+            <button key={name} type="button" aria-pressed={active === index}
+              aria-controls="layanan harga" onClick={() => select(index)}>
+              <CategoryIcon motor={name === "Motor"} />{name}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="wrap hero-foot">
-        <div className="details">
-          <a href={business.maps} target="_blank" rel="noopener noreferrer"><MapPin aria-hidden />{business.city}</a>
-          <span><Clock3 aria-hidden />Setiap hari, {business.hours}</span>
-        </div>
-        <SlideControls index={index} move={move} />
-      </div>
+      <VisitInfo />
     </section>
   );
 }
